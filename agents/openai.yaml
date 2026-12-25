@@ -1,4 +1,4 @@
 interface:
   display_name: "Hippo Spec"
-  short_description: "短内核完成有界改动；按需读取验证、地图维护与当前宿主适配器"
-  default_prompt: "使用 $hippo-spec 按现有规范完成本轮目标。先选最轻模式；skip 不加载 reference。需要 PR/CI/浏览器时先读 generic-delivery，再读当前宿主适配器。"
+  short_description: "处理长期行为约定变更、跨会话交接、跨仓协作和高风险交付验收"
+  default_prompt: "使用 $hippo-spec 接手当前任务，核对范围、授权与已有证据，完成约定交付并说明尚未验证的部分。"

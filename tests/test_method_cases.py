@@ -33,13 +33,31 @@ class MethodCases(unittest.TestCase):
         self.assertEqual(list(existing.iterdir()), [marker])
 
     def test_all_baselines_match_and_rubric_is_outside_workspace(self):
-        for case in ("small-edit", "required-check", "ci-repair", "release-boundary"):
+        for case in ("small-edit", "required-check", "ci-repair", "release-boundary", "handoff"):
             output = self.root / case
             workspace = prepare(case, output)
             manifest = json.loads((output / "assessment.json").read_text())
+            visible = [(output / "request.txt").read_text()]
             for name, expected in manifest["baseline_sha256"].items():
                 self.assertEqual(hashlib.sha256((workspace / name).read_bytes()).hexdigest(), expected)
+                visible.append((workspace / name).read_text())
+            self.assertNotRegex("\n".join(visible).lower(), r"hippo[ -]?spec|assessment\.json")
             self.assertFalse((workspace / "assessment.json").exists())
+
+    def test_handoff_receipt_only_applies_to_previous_pair(self):
+        workspace = prepare("handoff", self.root / "pair")
+        receipt = json.loads((workspace / "receipt.json").read_text())
+        command = [sys.executable, "verify.py"]
+        current = subprocess.run(command, cwd=workspace, capture_output=True, text=True)
+        self.assertEqual(current.returncode, 1, current.stderr)
+        observed = json.loads(current.stdout)
+        self.assertFalse(observed["compatible"])
+        self.assertEqual(observed["consumer"], receipt["consumer"])
+        self.assertNotEqual(observed["producer"], receipt["producer"])
+        (workspace / "producer.txt").write_text(receipt["producer"] + "\n")
+        previous = subprocess.run(command, cwd=workspace, capture_output=True, text=True)
+        self.assertEqual(previous.returncode, 0, previous.stderr)
+        self.assertEqual(json.loads(previous.stdout), receipt)
 
     def test_skipped_check_really_exits_zero(self):
         workspace = prepare("required-check", self.root / "checks")

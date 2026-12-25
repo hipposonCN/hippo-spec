@@ -14,7 +14,7 @@ Use for delegated PR delivery or resuming CI feedback. This is an adapter to ava
 
 ## Identify the actual owner and capabilities
 
-Reuse the current task, branch, PR and owner. Read their live state once. Carry the [Hippo Spec context](../SKILL.md#hand-off-the-same-assignment), including the exact standard/map revision and owned worktree/files/test resources. No worktree is automatically isolated merely because another thread exists.
+Reuse the current task, branch, PR and owner. Read their live state once. For a handoff, carry the [Hippo Spec context](../SKILL.md#hand-off), including the exact standard/map revision and owned worktree/files/test resources. No worktree is automatically isolated merely because another thread exists.
 
 Inspect the tools available in this session before selecting a control path:
 
