@@ -120,6 +120,22 @@ def run(profile_path: Path, home: Path, apply: bool, check: bool, allow_dirty: b
     pointer = pointer_text(source)
     drift = 0
     print(f"source {source} @ {commit[:12]}")
+    # Validate every package destination before applying any host changes.
+    source_root = source.resolve()
+    for name, cfg in profile.get("hosts", {}).items():
+        if not cfg.get("enabled", True):
+            continue
+        package_dir = {**HOSTS.get(name, {}), **cfg}.get("package_dir")
+        if not package_dir:
+            continue
+        target = expand(package_dir, home)
+        target_root = target.resolve()
+        if target.is_symlink() and target_root == source_root:
+            continue
+        if target_root.is_relative_to(source_root) or source_root.is_relative_to(target_root):
+            print(f"[{name}] package {target}: destination overlaps source checkout")
+            return 1
+
     for name, cfg in profile.get("hosts", {}).items():
         if not cfg.get("enabled", True):
             continue

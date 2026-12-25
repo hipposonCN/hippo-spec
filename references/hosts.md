@@ -24,7 +24,7 @@ Codex and Kimi Code also scan `~/.agents/skills`. Do not keep the source checkou
 
 "Grok" here is the Grok chat app with local tools, which has no skill directory. Grok Build, the CLI, reads `~/.grok/skills`; add it to a profile with `package_dir` and `entry` overrides if you use it.
 
-If two hosts link to a shared package directory, verify both link targets first. To manage that directory explicitly, set both hosts’ `package_dir` to its real path in the profile. Keep their entries separate. The installer leaves unrelated symlinks alone.
+If two hosts link to the pinned source checkout, retain their existing symlink paths in the profile. If they link to a separate shared copy, verify both link targets and set both hosts’ `package_dir` to that copy's real path. Keep their entries separate. The installer rejects destinations overlapping the source checkout and leaves unrelated symlinks alone.
 
 For a file entry the script writes the pointer between `hippo-spec:pointer` markers and leaves the rest of the file alone. If the file already mentions Hippo Spec outside the markers, it reports that instead of writing a second pointer. For a UI entry it prints the pointer to paste.
 

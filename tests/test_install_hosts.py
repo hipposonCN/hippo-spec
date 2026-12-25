@@ -76,6 +76,32 @@ class InstallHosts(unittest.TestCase):
         self.assertIn("merge by hand", out)
         self.assertNotIn(install_hosts.START, entry.read_text())
 
+    def test_overlapping_package_destinations_rejected_before_any_install(self):
+        original = (self.source / "SKILL.md").read_bytes()
+        for target in (self.source, self.source.parent, self.source / "copy"):
+            with self.subTest(target=target):
+                self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+                    "codex": {}, "claude-code": {"package_dir": str(target)}}}))
+                self.assertNotEqual(self.run_installer(apply=True)[0], 0)
+                self.assertFalse((self.home / ".codex").exists())
+                self.assertEqual((self.source / "SKILL.md").read_bytes(), original)
+                self.assertTrue((self.source / ".git").is_dir())
+
+    def test_existing_links_to_source_are_preserved(self):
+        for host in ("codex", "claude"):
+            link = self.home / f".{host}/skills/hippo-spec"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(self.source, target_is_directory=True)
+        self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+            "codex": {}, "claude-code": {}}}))
+        self.assertEqual(self.run_installer(apply=True)[0], 0)
+        self.assertEqual(self.run_installer(check=True)[0], 0)
+        for host in ("codex", "claude"):
+            link = self.home / f".{host}/skills/hippo-spec"
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(link.resolve(), self.source.resolve())
+        self.assertTrue((self.source / ".git").is_dir())
+
 
 if __name__ == "__main__":
     unittest.main()
