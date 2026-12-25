@@ -1,33 +1,22 @@
-# Engineering methods
+# Review and verification
 
-Use only the section needed for the current work. All methods are bundled; no external skill, template, or second spec/ticket workflow is needed.
-
-- **[Diagnosis](diagnosing-bugs.md):** read for hard-to-localize bugs, intermittent failures, or performance regressions. A routine fix with a known cause needs only the focused repair loop below.
-- **[Domain modeling](domain-modeling.md):** read when defining or changing domain terms, entity relationships, or responsibility boundaries. Merely reading familiar terminology does not trigger modeling.
-
-Pass the current outcome, scope, and authorization into the method. It cannot widen the assignment, turn read-only diagnosis into repair, or start a competing spec/task lifecycle. Use existing authorization for settled decisions; surface only material unresolved conflicts.
-
-## Explore and model
-
-Investigate the unresolved decision that changes the outcome. Prefer repository evidence before asking the user. Separate the required behavior from a tentative design; use a small disposable experiment when it resolves uncertainty cheaply.
-
-Reuse the project's domain language. Keep glossary and decision rationale separate from behavior requirements. Continue already-authorized implementation once the decision is settled. A consultation-only request ends with the answer.
-
-## Implement and repair
-
-Each implementer works through one observable slice at a time; this does not require project-wide serial execution. Independent authorized slices may proceed concurrently under the ownership and dependency boundaries in the same Task. Prefer existing public interfaces and test seams. For behavior changes and regressions, demonstrate the missing or broken behavior before the fix, then add the minimum implementation and verify it. Test externally visible outcomes, not private structure or assertions that mirror the implementation.
-
-Keep refactoring limited to a concrete constraint on the slice. Run focused checks during iteration and required integration/static checks at the appropriate boundary. Documentation and mechanical edits need their relevant checks, not artificial red tests. Do not rerun unchanged broad checks without a new failure, change, or unresolved concern.
+Use the relevant section when the project's own instructions leave a decision open. Its mandatory checks and authorization boundaries still apply. For unresolved questions, [diagnosis](diagnosing-bugs.md) and [domain modeling](domain-modeling.md) are optional.
 
 ## Review
 
 Follow the verification requirements below when behavior or a verification procedure changes. For a documentation-only change, use applicable document/package checks; do not manufacture application tests.
 
-Pin the reviewed diff and inspect both requested behavior and repository rules. Use independent review when the change or repository warrants it, not as a mandatory agent count.
+Pin the reviewed diff and inspect both requested behavior and repository rules. Follow the applicable risk policy for independent review and merge authority.
 
 A blocking finding needs an actionable defect with a concrete trigger and code/evidence trace, a failed check, or a cited requirement/rule violation. A runnable test is useful but not the only valid evidence of a defect. Subjective smells, speculative risks, and unsolicited redesigns are non-blocking.
 
 After fixes, rerun affected checks and revisit affected findings. Broaden review only if the repair changes other relevant behavior or invalidates previous evidence. Do not repeat open-ended review until no model suggests improvements, and do not stop with a known substantive defect merely because one review has run.
+
+Bound review rounds. After the first pass, review the diff since the last reviewed candidate, unresolved findings, and affected call chains. Do not repeat adjudicated findings; report a defect class once with its locations. After three fix rounds that still yield new blocking findings, stop the loop, reconsider the approach, and report the blocker. The limit does not waive a known substantive defect.
+
+Mark defects already present in the PR base as pre-existing, with base evidence. They do not block this candidate unless the change newly exposes or worsens them or repository policy requires otherwise. Severity follows concrete impact: a substantive P2 is not merely a style nit. When a defect class recurs, fix its source in repository rules, lint, or a regression check.
+
+Before merge, inspect the current candidate and all automated review findings. Use the installed pr-review-closeout skill when available. Reply and resolve bot threads only with an evidence-supported outcome (fixed, rejected, intentional, pre-existing, or not-material) within the PR's existing authorization; unknown or uncorrected substantive findings stay open. Human threads stay with their owners. Required review must cover the current candidate; missing or stale results are not passes. Requesting review of a new commit is separate from rerunning CI: reruns follow check inputs and evidence reuse, not a SHA change alone. Review coverage does not replace the PR's applicable CI, independent acceptance, or human approval. Risk paths set review depth and who merges; a finding's severity follows its impact. Only the machine owner merges high-risk PRs under the applicable risk policy.
 
 ## Agent-operated verification
 

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 import sys
@@ -75,6 +76,69 @@ class InstallHosts(unittest.TestCase):
         _, out = self.run_installer(apply=True)
         self.assertIn("merge by hand", out)
         self.assertNotIn(install_hosts.START, entry.read_text())
+
+    def test_overlapping_package_destinations_rejected_before_any_install(self):
+        original = (self.source / "SKILL.md").read_bytes()
+        for target in (self.source, self.source.parent, self.source / "copy"):
+            with self.subTest(target=target):
+                self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+                    "codex": {}, "claude-code": {"package_dir": str(target)}}}))
+                self.assertNotEqual(self.run_installer(apply=True)[0], 0)
+                self.assertFalse((self.home / ".codex").exists())
+                self.assertEqual((self.source / "SKILL.md").read_bytes(), original)
+                self.assertTrue((self.source / ".git").is_dir())
+
+    def test_existing_links_to_source_are_preserved(self):
+        for host in ("codex", "claude"):
+            link = self.home / f".{host}/skills/hippo-spec"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(self.source, target_is_directory=True)
+        self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+            "codex": {}, "claude-code": {}}}))
+        self.assertEqual(self.run_installer(apply=True)[0], 0)
+        self.assertEqual(self.run_installer(check=True)[0], 0)
+        for host in ("codex", "claude"):
+            link = self.home / f".{host}/skills/hippo-spec"
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(link.resolve(), self.source.resolve())
+        self.assertTrue((self.source / ".git").is_dir())
+
+    def test_case_insensitive_source_aliases_are_rejected(self):
+        alias = self.source.with_name(self.source.name.upper())
+        if not alias.exists() or not alias.samefile(self.source):
+            self.skipTest("requires case-insensitive filesystem")
+        for target in (alias, alias / "copy", self.source.parent.with_name("SRC")):
+            with self.subTest(target=target):
+                self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+                    "codex": {}, "claude-code": {"package_dir": str(target)}}}))
+                self.assertNotEqual(self.run_installer(apply=True)[0], 0)
+                self.assertFalse((self.home / ".codex").exists())
+                self.assertTrue((self.source / ".git").is_dir())
+
+    def test_inaccessible_foreign_link_is_skipped_without_blocking_other_hosts(self):
+        link = self.home / ".codex/skills/hippo-spec"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(self.home / "inaccessible", target_is_directory=True)
+        samefile = Path.samefile
+        exists = Path.exists
+
+        def compare(path, other):
+            if path == link:
+                raise PermissionError("inaccessible symlink target")
+            return samefile(path, other)
+
+        def check_exists(path):
+            if path == link:
+                raise PermissionError("inaccessible symlink target")
+            return exists(path)
+
+        with patch.object(Path, "samefile", compare), patch.object(Path, "exists", check_exists):
+            code, output = self.run_installer(apply=True)
+        self.assertEqual(code, 0)
+        self.assertIn("links elsewhere", output)
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.readlink(), self.home / "inaccessible")
+        self.assertTrue((self.home / ".claude/skills/hippo-spec/SKILL.md").is_file())
 
 
 if __name__ == "__main__":

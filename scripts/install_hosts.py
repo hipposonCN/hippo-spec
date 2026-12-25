@@ -58,13 +58,25 @@ def differs(a: Path, b: Path) -> bool:
 
 def package_state(source: Path, target: Path, commit: str) -> str:
     if target.is_symlink():
-        return "ok" if target.resolve() == source.resolve() else "foreign-symlink"
+        try:
+            return "ok" if target.samefile(source) else "foreign-symlink"
+        except OSError:
+            return "foreign-symlink"
     if not target.exists():
         return "missing"
     if differs(source, target):
         return "files-differ"
     pin = target / PIN
     return "ok" if pin.is_file() and pin.read_text().strip() == commit else "pin-differs"
+
+
+def contains_path(directory: Path, path: Path) -> bool:
+    """Compare existing parent directory identities, including filesystem aliases."""
+    if not directory.exists():
+        return False
+    resolved = path.resolve()
+    return any(parent.exists() and parent.samefile(directory)
+               for parent in (resolved, *resolved.parents))
 
 
 def entry_block(pointer: str) -> str:
@@ -120,6 +132,23 @@ def run(profile_path: Path, home: Path, apply: bool, check: bool, allow_dirty: b
     pointer = pointer_text(source)
     drift = 0
     print(f"source {source} @ {commit[:12]}")
+    # Validate every package destination before applying any host changes.
+    source_root = source.resolve()
+    for name, cfg in profile.get("hosts", {}).items():
+        if not cfg.get("enabled", True):
+            continue
+        package_dir = {**HOSTS.get(name, {}), **cfg}.get("package_dir")
+        if not package_dir:
+            continue
+        target = expand(package_dir, home)
+        # Existing links are either accepted or skipped by package_state().
+        if target.is_symlink():
+            continue
+        target_root = target.resolve()
+        if contains_path(source_root, target_root) or contains_path(target_root, source_root):
+            print(f"[{name}] package {target}: destination overlaps source checkout")
+            return 1
+
     for name, cfg in profile.get("hosts", {}).items():
         if not cfg.get("enabled", True):
             continue

@@ -24,10 +24,12 @@ Codex and Kimi Code also scan `~/.agents/skills`. Do not keep the source checkou
 
 "Grok" here is the Grok chat app with local tools, which has no skill directory. Grok Build, the CLI, reads `~/.grok/skills`; add it to a profile with `package_dir` and `entry` overrides if you use it.
 
+If two hosts link to the pinned source checkout, retain their existing symlink paths in the profile. If they link to a separate shared copy, verify both link targets and set both hosts’ `package_dir` to that copy's real path. Keep their entries separate. The installer rejects destinations overlapping the source checkout and leaves unrelated symlinks alone.
+
 For a file entry the script writes the pointer between `hippo-spec:pointer` markers and leaves the rest of the file alone. If the file already mentions Hippo Spec outside the markers, it reports that instead of writing a second pointer. For a UI entry it prints the pointer to paste.
 
 A host without a package directory reads the method by path: its pointer names the pinned checkout. The project `AGENTS.md` remains its only automatic entry.
 
 ## Capability status
 
-A host without its own adapter uses [generic-delivery.md](generic-delivery.md) and discloses each job it cannot bind. Until a host has run the kernel cases in [method-evaluation.md](method-evaluation.md) with a kept transcript, assign it `review-only` or `light` work, or implementation that another owner verifies. Record which cases a host has passed in the profile, not here.
+A host without its own adapter uses [generic-delivery.md](generic-delivery.md) and discloses each job it cannot bind. Until a host has run the kernel cases in [method-evaluation.md](method-evaluation.md) with a kept transcript, use it for read-only investigation or review, or have another owner verify its implementation. Record which cases a host has passed in the profile, not here.

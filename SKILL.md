@@ -1,73 +1,38 @@
 ---
 name: hippo-spec
-description: Deliver bounded software changes using current specs, short feedback loops, and evidence-based closeout. Use when implementing, repairing, resuming, reviewing, or delegating substantive project work. Do not load this skill or its references for a clear local edit with no behavior-contract delta.
+description: Handle changes to lasting behavior contracts or ownership, handoffs and delegation, cross-repo delivery, and high-risk actions involving permissions, official data writes, external delivery or release. Skip routine tasks unless required.
 ---
 
 # Hippo Spec
 
-Carry the requested outcome with the least process that preserves correctness. Use bundled references and the host's ordinary tools. Do not install another framework or second ledger.
+Follow project rules. Keep routine work direct unless the user or project requires this protocol. Use the current task or conversation without adding a second ledger.
 
-## Route
+## Scope
 
-1. Infer outcome, authorized scope, and delivery target (local / reviewable PR / merge / activation). Ask only for a decision that changes those. Diagnosis, a verified patch, and an activated release are different deliverables.
-2. Use one existing project authority. Reuse a change only if it still owns this request. Read [full-lifecycle.md](references/full-lifecycle.md) only when selecting, updating, or closing a persistent record.
-3. Read only the feature-map entries for this outcome. Classify each as valid, invalidated, or missing. A map is not permission to expand scope.
-4. Pick the smallest mode. Then read at most one method reference and, if delivery needs host tools, at most one host adapter.
+Identify the observable outcome, owner, baseline, permitted changes, acceptance evidence and authorized endpoint from the request and current project records. Resolve only gaps that change the decision. Keep diagnosis and review read-only unless implementation is authorized. Never infer permission to push, merge, activate or send.
 
-| Mode | When | Do |
-|---|---|---|
-| `skip` | Local work, no behavior-contract delta | Change and check. Load no method reference and no host adapter. |
-| `review-only` | Fixed PR, commit, or diff | Inspect only. Do not edit implementation or planning records. |
-| `repair` | Defect under an existing contract | Reproduce, minimal fix, verify the original symptom. |
-| `continue` | Authorized remainder in an effective change | Next verifiable slice; same record. |
-| `full:new` | Unrecorded durable behavior, public contract, permission, or ownership delta | Record the minimum delta, then `continue`. |
-| `light` | A material decision needs investigation | Answer; implement only if already authorized. |
-
-Modes describe work, not phases. Announcing a mode is not compliance. Score actions and artifacts.
-
-## Invariants
-
-1. One authority. Do not create a second ledger.
-2. Least mode. Default `skip`.
-3. Evidence over labels. A passing test, commit, or CI run is not activation.
-4. A delivery target is not permission for merge or production.
-5. Children may only narrow scope. Missing host capability is disclosed, not invented.
-
-## Read next
-
-Open a file only when this turn needs it:
-
-- Checks, review, or a new verification procedure: [engineering-discipline.md](references/engineering-discipline.md)
-- Next agent cannot run the user path, or the map/harness drifted: [project-verification.md](references/project-verification.md)
-- Hard-to-localize defect: [diagnosing-bugs.md](references/diagnosing-bugs.md)
-- Domain terms or responsibility boundaries: [domain-modeling.md](references/domain-modeling.md)
-- Host PR, CI, browser, or wait/handoff: [generic-delivery.md](references/generic-delivery.md), then only the matching adapter
-- Ambiguous routing: [routing-examples.md](references/routing-examples.md)
-- Picking a craft skill for this step, or another spec tool beside this one: [skill-composition.md](references/skill-composition.md)
-- Installing or checking this package on a host: [hosts.md](references/hosts.md)
-- Substantive change to this method: [method-evaluation.md](references/method-evaluation.md)
-
-Preserve authorized behavior. Evidence may revise assumptions in place. A material conflict returns to the root or user. Update only affected feature-map entries in the same delivery. A new or changed verification procedure stays draft until one in-scope path has been run end to end.
+- For a lasting change to promised behavior, permissions or ownership, update only the affected requirement and acceptance examples in the [current record](references/full-lifecycle.md). A fix restoring agreed behavior needs no new spec.
+- For cross-repository work, pin affected versions and verify the actual combination. On resumption, check that the assignment and authority still apply.
+- For high-risk actions, follow the applicable review and approval rules, tools and gates. Written guidance grants no access and proves no enforcement.
 
 ## Hand off
 
-Only when crossing an executor or session boundary, pass:
+Only across agents or sessions, pass `hippo_spec_context` in the existing task or message. Link to accessible, versioned facts once. Include applicable fields:
 
-```yaml
-hippo_spec_context:
-  lane: skip | light | continue | repair | review-only
-  active_change: <effective spec/change/task reference and revision, or none>
-  scope_lock: <authorized systems, explicit exclusions and any file allowlist>
-  current_slice: <immediate objective and its place in the requested outcome>
-  acceptance_evidence: <required checks/readbacks and evidence already obtained>
-  standard_and_map: <actual paths and revisions/content hashes; relevant entries only>
-  ownership: <owner and return destination; checkout/base SHA; owned files and isolated test resources>
-  delivery_target: <authorized terminal outcome; existing branch/PR or not applicable>
-  return_evidence: <candidate SHA, changed paths, raw results, evidence locations, blockers and next owner>
-```
+- `active_change`, `current_slice`, `scope_lock`: effective task and revision, immediate goal, allowed systems/files and exclusions.
+- `ownership`, `standard_and_map`: owner, checkout and base SHA, isolated writable resources, relevant standard and map paths with revisions.
+- `delivery_target`, `acceptance_evidence`, `return_evidence`: authorized endpoint, checks and existing proof, where to return the candidate, diff, raw results, blockers and next owner.
 
-Recipients inherit the assignment. Recheck authority on resumption. Independent reviewers stay read-only unless write ownership transfers. The coordinator splits work; start with at most three implementers; implementers do not redelegate. One Writer per worktree. Combined candidates need combined evidence.
+Only the coordinator may delegate, and only when authorized. Assignments can only narrow scope. Keep one writer per worktree or shared resource. Reviewers stay read-only until an explicit transfer. Return fixes to the original owner and task.
 
-## Close
+## Verify and finish
 
-Verify the layers that apply: artifact, implementation, operation. Report evidence and remaining work. Stop when the requested outcome is satisfied.
+Verify the outcome through the affected user path. Reuse evidence only for unchanged relevant inputs and retain its identity. A missing or skipped required check without valid prior evidence blocks that claim, even on exit zero. Keep original failures and assertions.
+
+The owner follows through to the authorized endpoint, including necessary CI repairs on the same PR when PR delivery is authorized. Distinguish local results, PR checks, merge, activation and runtime readback. Report evidence and gaps, then stop. Update affected map entries when their instructions or evidence change.
+
+## When needed
+
+- [Verification and review](references/engineering-discipline.md) for uncertain checks, [project verification](references/project-verification.md) for missing or stale user paths. Prove a new procedure on one real in-scope path before calling it ready.
+- [Delivery](references/generic-delivery.md) for host-specific PR, CI, browser or wait operations. Use only the matching adapter.
+- [Boundary examples](references/routing-examples.md), [other skills](references/skill-composition.md), [installation](references/hosts.md) and [method evaluation](references/method-evaluation.md) for those specific decisions.

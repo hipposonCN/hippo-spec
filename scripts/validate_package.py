@@ -48,6 +48,12 @@ def validate(root: Path) -> list[str]:
                 errors.append(f"{path.relative_to(root)}: nonportable link {target}")
             elif not resolved.exists():
                 errors.append(f"{path.relative_to(root)}: missing link target {target}")
+            elif url.fragment and resolved.suffix == ".md" and resolved.is_file():
+                # Package links use unique, plain ATX headings.
+                headings = re.findall(r"^#{1,6}\s+(.+)$", resolved.read_text(encoding="utf-8"), re.M)
+                anchors = {re.sub(r"[^\w -]", "", h.lower().strip()).replace(" ", "-") for h in headings}
+                if unquote(url.fragment) not in anchors:
+                    errors.append(f"{path.relative_to(root)}: missing heading in {target}")
     return errors
 
 

@@ -15,6 +15,16 @@ class ValidatePackage(unittest.TestCase):
     def test_current_package_passes(self):
         self.assertEqual(validate(ROOT), [])
 
+    def test_stale_handoff_fragment_is_reported_even_when_file_exists(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pkg = (Path(temp) / "pkg").resolve()
+            shutil.copytree(ROOT, pkg, ignore=shutil.ignore_patterns(".git"))
+            guide = pkg / "references" / "example.md"
+            guide.write_text("[section](../SKILL.md#hand-off-the-same-assignment)\n")
+            self.assertTrue(any("hand-off-the-same-assignment" in e for e in validate(pkg)))
+            guide.write_text("[section](../SKILL.md#hand-off)\n")
+            self.assertEqual(validate(pkg), [])
+
     def test_kernel_must_not_bind_codex_without_generic_jobs(self):
         temp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temp)
