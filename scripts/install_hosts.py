@@ -58,13 +58,22 @@ def differs(a: Path, b: Path) -> bool:
 
 def package_state(source: Path, target: Path, commit: str) -> str:
     if target.is_symlink():
-        return "ok" if target.resolve() == source.resolve() else "foreign-symlink"
+        return "ok" if target.exists() and target.samefile(source) else "foreign-symlink"
     if not target.exists():
         return "missing"
     if differs(source, target):
         return "files-differ"
     pin = target / PIN
     return "ok" if pin.is_file() and pin.read_text().strip() == commit else "pin-differs"
+
+
+def contains_path(directory: Path, path: Path) -> bool:
+    """Compare existing parent directory identities, including filesystem aliases."""
+    if not directory.exists():
+        return False
+    resolved = path.resolve()
+    return any(parent.exists() and parent.samefile(directory)
+               for parent in (resolved, *resolved.parents))
 
 
 def entry_block(pointer: str) -> str:
@@ -130,9 +139,9 @@ def run(profile_path: Path, home: Path, apply: bool, check: bool, allow_dirty: b
             continue
         target = expand(package_dir, home)
         target_root = target.resolve()
-        if target.is_symlink() and target_root == source_root:
+        if target.is_symlink() and target.exists() and target.samefile(source_root):
             continue
-        if target_root.is_relative_to(source_root) or source_root.is_relative_to(target_root):
+        if contains_path(source_root, target_root) or contains_path(target_root, source_root):
             print(f"[{name}] package {target}: destination overlaps source checkout")
             return 1
 

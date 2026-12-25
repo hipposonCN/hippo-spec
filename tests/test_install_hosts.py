@@ -102,6 +102,18 @@ class InstallHosts(unittest.TestCase):
             self.assertEqual(link.resolve(), self.source.resolve())
         self.assertTrue((self.source / ".git").is_dir())
 
+    def test_case_insensitive_source_aliases_are_rejected(self):
+        alias = self.source.with_name(self.source.name.upper())
+        if not alias.exists() or not alias.samefile(self.source):
+            self.skipTest("requires case-insensitive filesystem")
+        for target in (alias, alias / "copy", self.source.parent.with_name("SRC")):
+            with self.subTest(target=target):
+                self.profile.write_text(json.dumps({"source": str(self.source), "hosts": {
+                    "codex": {}, "claude-code": {"package_dir": str(target)}}}))
+                self.assertNotEqual(self.run_installer(apply=True)[0], 0)
+                self.assertFalse((self.home / ".codex").exists())
+                self.assertTrue((self.source / ".git").is_dir())
+
 
 if __name__ == "__main__":
     unittest.main()
