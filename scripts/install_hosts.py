@@ -58,7 +58,10 @@ def differs(a: Path, b: Path) -> bool:
 
 def package_state(source: Path, target: Path, commit: str) -> str:
     if target.is_symlink():
-        return "ok" if target.exists() and target.samefile(source) else "foreign-symlink"
+        try:
+            return "ok" if target.samefile(source) else "foreign-symlink"
+        except OSError:
+            return "foreign-symlink"
     if not target.exists():
         return "missing"
     if differs(source, target):
@@ -138,9 +141,10 @@ def run(profile_path: Path, home: Path, apply: bool, check: bool, allow_dirty: b
         if not package_dir:
             continue
         target = expand(package_dir, home)
-        target_root = target.resolve()
-        if target.is_symlink() and target.exists() and target.samefile(source_root):
+        # Existing links are either accepted or skipped by package_state().
+        if target.is_symlink():
             continue
+        target_root = target.resolve()
         if contains_path(source_root, target_root) or contains_path(target_root, source_root):
             print(f"[{name}] package {target}: destination overlaps source checkout")
             return 1

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 import sys
@@ -113,6 +114,31 @@ class InstallHosts(unittest.TestCase):
                 self.assertNotEqual(self.run_installer(apply=True)[0], 0)
                 self.assertFalse((self.home / ".codex").exists())
                 self.assertTrue((self.source / ".git").is_dir())
+
+    def test_inaccessible_foreign_link_is_skipped_without_blocking_other_hosts(self):
+        link = self.home / ".codex/skills/hippo-spec"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(self.home / "inaccessible", target_is_directory=True)
+        samefile = Path.samefile
+        exists = Path.exists
+
+        def compare(path, other):
+            if path == link:
+                raise PermissionError("inaccessible symlink target")
+            return samefile(path, other)
+
+        def check_exists(path):
+            if path == link:
+                raise PermissionError("inaccessible symlink target")
+            return exists(path)
+
+        with patch.object(Path, "samefile", compare), patch.object(Path, "exists", check_exists):
+            code, output = self.run_installer(apply=True)
+        self.assertEqual(code, 0)
+        self.assertIn("links elsewhere", output)
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.readlink(), self.home / "inaccessible")
+        self.assertTrue((self.home / ".claude/skills/hippo-spec/SKILL.md").is_file())
 
 
 if __name__ == "__main__":
